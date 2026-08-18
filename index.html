@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirection avis</title>
+</head>
+<body>
+<script>
+  function getParam(name) {
+    var params = new URLSearchParams(window.location.search);
+    return params.get(name);
+  }
+
+  var code = getParam("code");
+
+  if (!code) {
+    document.body.innerHTML = "Code manquant.";
+  } else {
+    fetch("https://docs.google.com/spreadsheets/d/e/2PACX-1vTzsK_hb_ezdE5iSY1DDWACgxJr_p5qa2ozUjiGBQjzpeCOHOeXcXCuRsyh1tt5GpIDiBRqaa_XByxl/pub?gid=0&single=true&output=csv")
+      .then(function(response) { return response.text(); })
+      .then(function(csvText) {
+        var lines = csvText.split("\n");
+        var found = null;
+        for (var i = 0; i < lines.length; i++) {
+          var cols = lines[i].split(",");
+          var rowCode = (cols[0] || "").trim().toLowerCase();
+          if (rowCode === code.trim().toLowerCase()) {
+            found = (cols[1] || "").trim();
+            break;
+          }
+        }
+        if (found) {
+          window.location.href = found;
+        } else {
+          document.body.innerHTML = "Lien non configuré pour le moment.";
+        }
+      })
+      .catch(function(err) {
+        document.body.innerHTML = "Erreur de chargement.";
+      });
+  }
+</script>
+</body>
+</html>
